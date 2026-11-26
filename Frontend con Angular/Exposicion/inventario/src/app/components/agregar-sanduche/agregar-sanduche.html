@@ -1,0 +1,63 @@
+<section id="creador" class="seccion-form">
+    <div class="form-contenedor">
+        <div class="form-tarjeta">
+            <div class="mancha arriba"></div>
+            <div class="mancha abajo"></div>
+
+            <div class="form-cabecera">
+                <span class="etiqueta suave">Taller de Recetas</span>
+                <h2>Registrar Nuevo Sándwich</h2>
+                <p>Completa el formulario para agregar tu creación directamente al menú público.</p>
+            </div>
+
+            <div id="success-box" class="aviso form-aviso" role="status" hidden>
+                <div class="aviso-emoji">✨🥪✨</div>
+                <h3>¡Sándwich Creado con Éxito!</h3>
+                <p id="success-message"></p>
+                <div class="acciones">
+                    <a href="index.html#menu">Ver en el menú</a>
+                    <a href="index.html#gestion">Mis creaciones</a>
+                </div>
+            </div>
+
+            <form (ngSubmit)="MtGuardar()" id="sandwich-form" class="formulario" novalidate>
+
+                <div>
+                    <label for="reg-nombre">Nombre del Sándwich *</label>
+                    <input name="nombre" type="text" id="reg-nombre" placeholder="Ej. El Monstruo Crujiente" [(ngModel)]="sanduche.nombre">
+                    <p id="err-nombre" class="error" hidden>Ingresa un nombre para tu sándwich.</p>
+                </div>
+
+                <div>
+                    <label for="reg-desc">Descripción Breve *</label>
+                    <textarea name="descripcion" id="reg-desc" rows="2"
+                        placeholder="Ej. Doble carne de res, queso suizo fundido y cebolla caramelizada..." [(ngModel)]="sanduche.descripcion"></textarea>
+                    <p id="err-desc" class="error" hidden>Ingresa una descripción atractiva.</p>
+                </div>
+
+                <div class="fila-doble">
+                    <div>
+                        <label for="reg-precio">Precio ($ USD) *</label>
+                        <input name="precio" type="number" step="0.01" min="0" id="reg-precio" placeholder="Ej. 9.99" [(ngModel)]="sanduche.precio">
+                        <p id="err-precio" class="error" hidden>Ingresa un precio válido.</p>
+                    </div>
+                    <div>
+                        <label for="reg-categoria">Cantidad *</label>
+                        <input name="cantidad" type="number" step="0.01" min="0" id="reg-precio" placeholder="Ej. 12" [(ngModel)]="sanduche.cantidad">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reg-imagen">URL de Imagen (Opcional)</label>
+                    <input name="imagen" type="url" id="reg-imagen"
+                        placeholder="https://ejemplo.com/foto-sandwich.jpg (Deja vacío para imagen automática)" [(ngModel)]="sanduche.imagen">
+                </div>
+
+                <button type="submit" class="btn-enviar">
+                    <span>Registrar y Publicar Sándwich</span>
+                    <span>🥪</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</section>

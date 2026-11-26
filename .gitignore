@@ -1,0 +1,105 @@
+# ============================================================
+#  Exposiciones 2026 - .gitignore
+#  Evita subir dependencias, artefactos de compilación y secretos
+# ============================================================
+
+# ---------- Dependencias ----------
+node_modules/
+bower_components/
+.jspm_packages/
+.pnpm-store/
+
+# ---------- Artefactos de compilación ----------
+dist/
+build/
+out/
+target/
+.gradle/
+.dart_tool/
+.angular/
+.pub-cache/
+.pub/
+coverage/
+*.class
+*.jar
+!**/src/main/resources/lib/*.jar
+*.war
+*.ear
+*.trx
+*.log
+
+# ---------- Flutter / Dart ----------
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+ephemeral/
+*.g.dart
+ios/Flutter/ephemeral/
+macos/Flutter/ephemeral/
+
+# ---------- IDE y editores ----------
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.nbproject/
+.classpath
+.project
+.settings/
+*.swp
+*~
+
+# ---------- Sistema operativo ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ---------- Salidas y ejecutables ----------
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+*.a
+*.lib
+
+# ---------- Logs y temporales ----------
+*.tmp
+*.temp
+*.pid
+*.seed
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.cache/
+.parcel-cache/
+.turbo/
+.serverless/
+.fusebox/
+
+# ============================================================
+#  SECRETOS - NUNCA SUBIR
+# ============================================================
+.env
+.env.*
+!.env.example
+!.env.sample
+config/local.json
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+credentials.json
+serviceAccount*.json

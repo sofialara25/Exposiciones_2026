@@ -1,0 +1,55 @@
+<section class="hero">
+   <div class="contenedor hero-grid">
+        <div class="hero-texto">
+            <span class="etiqueta">🍞 Crea y registra tu propia receta</span>
+            <h1>Diseña el sándwich de tus <span>sueños</span></h1>
+            <p>¿Tienes una combinación perfecta en mente? Regístrala en nuestra carta, compártela en nuestro menú
+                interactivo y haz que todos la conozcan.</p>
+            <div class="hero-botones">
+                <a href="crear.html" class="btn-principal">Crear Nuevo Sándwich 🥪</a>
+                <a href="#menu" class="btn-blanco">Ver Menú Completo</a>
+            </div>
+        </div>
+        <div class="hero-imagen-caja">
+            <div class="hero-imagen">
+                <img src="https://placehold.co/600x600/e3994c/FFFDF9?text=Crea+Tu+Sandwich" alt="Creador de Sándwiches">
+                <div class="hero-imagen-capa">
+                    <div>
+                        <span>Innovación</span>
+                        <h3>¡Tú eres el Chef Principal!</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="menu" class="seccion-blanca">
+    <div class="contenedor">
+        <div class="menu-cabecera">
+            <div>
+                <h2>Menú de Sándwiches</h2>
+                <p>Incluye tanto las especialidades de la casa como tus propias creaciones guardadas.</p>
+            </div>
+            <div class="filtros" id="filter-buttons">
+                <button class="filtro activo" data-filtro="todos">Todos</button>
+                <button class="filtro" data-filtro="Clásico">Agotado</button>
+                <button class="filtro" data-filtro="Gourmet">Poco</button>
+            </div>
+        </div>
+
+        <div id="aviso" class="aviso" role="status" hidden>
+            <div class="aviso-emoji">✨🥪✨</div>
+            <h3>¡Pedido en camino!</h3>
+            <p id="aviso-mensaje"></p>
+        </div>
+
+        <div id="menu-grid" class="grid-menu">
+            @for(s of filtrados(); track s.id){
+            <app-tarjeta-sanduche [sanduche]="s"
+            (eliminar)="borrar($event)">
+            </app-tarjeta-sanduche>
+            }
+        </div>
+    </div>
+</section>

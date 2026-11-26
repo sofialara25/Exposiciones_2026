@@ -1,0 +1,16 @@
+{
+  "pizzas": [
+    {
+      "id": 1,
+      "nombre": "Hawaiana",
+      "ingredientes": "Jamón, piña y queso mozzarella",
+      "precios": { "personal": 14000, "mediana": 28000, "familiar": 42000 }
+    },
+    {
+      "id": 2,
+      "nombre": "Pepperoni",
+      "ingredientes": "Pepperoni, salsa de tomate y mozzarella",
+      "precios": { "personal": 15000, "mediana": 30000, "familiar": 45000 }
+    }
+  ]
+}

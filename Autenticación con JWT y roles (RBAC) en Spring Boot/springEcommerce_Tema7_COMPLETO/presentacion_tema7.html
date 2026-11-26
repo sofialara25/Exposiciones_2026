@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tema 7: Autenticación con JWT y Roles (RBAC) en Spring Boot</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-dark: #0284c7;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --purple: #a855f7;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+
+        /* Top Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 9%;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+            transition: width 0.3s ease;
+        }
+
+        /* Presentation Container */
+        .presentation {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1150px;
+            height: calc(100vh - 120px);
+            max-height: 680px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Slide Components */
+        .badge {
+            display: inline-block;
+            align-self: flex-start;
+            padding: 0.35rem 0.9rem;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 9999px;
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+        }
+
+        .title {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            flex: 1;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.25rem;
+            flex: 1;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card.highlight {
+            border-color: var(--primary);
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .card.danger {
+            border-color: rgba(239, 68, 68, 0.4);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .card.success {
+            border-color: rgba(16, 185, 129, 0.4);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .card.warning {
+            border-color: rgba(245, 158, 11, 0.4);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .card.purple {
+            border-color: rgba(168, 85, 247, 0.4);
+            background: rgba(168, 85, 247, 0.05);
+        }
+
+        .card-header {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card ul {
+            list-style: none;
+            flex: 1;
+        }
+
+        .card li {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            margin-bottom: 0.5rem;
+            line-height: 1.45;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .code-box {
+            background: #090d16;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #38bdf8;
+            margin-top: 0.75rem;
+            overflow-x: auto;
+        }
+
+        /* Bottom Controls */
+        .controls {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            border-top: 1px solid var(--border);
+            background: #0f172a;
+        }
+
+        .counter {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn:hover {
+            background: #334155;
+            border-color: #64748b;
+        }
+
+        .btn.primary {
+            background: var(--primary-dark);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .btn.primary:hover {
+            background: #0369a1;
+        }
+
+        /* Speaker notes drawer */
+        .notes-drawer {
+            position: fixed;
+            bottom: 60px;
+            left: 0;
+            right: 0;
+            background: #0b1120;
+            border-top: 2px solid var(--primary);
+            padding: 1.25rem 2rem;
+            max-height: 200px;
+            overflow-y: auto;
+            transform: translateY(120%);
+            transition: transform 0.3s ease;
+            z-index: 40;
+            box-shadow: 0 -10px 25px rgba(0,0,0,0.5);
+        }
+
+        .notes-drawer.open {
+            transform: translateY(0);
+        }
+
+        .notes-header {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .notes-content {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        /* Flow steps */
+        .step-pill {
+            background: #0284c7;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="presentation">
+
+        <!-- SLIDE 1: PORTADA -->
+        <div class="slide active" data-notes="Saluden al salón y al profesor. Presenten el tema con claridad: 'Hoy les enseñaremos a ponerle llave a una API REST en Spring Boot usando Tokens JWT y Roles RBAC. Aprenderemos cómo funciona el login, la diferencia entre autenticación y autorización, y haremos un ejercicio práctico donde todos probarán en Postman el acceso con y sin token.'">
+            <span class="badge">🛡️ SEGURIDAD EN APIS REST • TEMA 7</span>
+            <h1 class="title">Autenticación con JWT y Roles (RBAC) en Spring Boot</h1>
+            <p class="subtitle">Ponerle "llave" a la API: agregar login que emita un token y proteger las rutas según el rol (ADMIN vs USER).</p>
+            
+            <div class="card highlight" style="margin-top: 1rem;">
+                <div class="card-header" style="color: var(--primary);">🚀 Ficha Técnica de la Exposición</div>
+                <ul>
+                    <li>🏷️ <strong>Categoría:</strong> Seguridad Informática y Control de Acceso</li>
+                    <li>⚙️ <strong>Tecnología:</strong> Spring Boot 3.5 + Spring Security 6 + JJWT + MySQL / JPA</li>
+                    <li>👥 <strong>Modalidad:</strong> Aprender Enseñando (El grupo guía a los compañeros a probar la API paso a paso)</li>
+                    <li>🎯 <strong>Entregables:</strong> Proyecto GitHub, Colección de Postman y Diagrama de Flujo</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: EL PROBLEMA -->
+        <div class="slide" data-notes="Hagan esta pregunta al salón: '¿Qué pasa si desplegamos nuestra tienda virtual sin seguridad?'. Expliquen que cualquier persona con Postman podría enviar peticiones DELETE y vaciar el inventario. Muestren el contraste entre una API desprotegida y una con JWT.">
+            <span class="badge">CONCEPTO INICIAL</span>
+            <h2 class="title">¿Por qué proteger la API? (Ponerle "Llave")</h2>
+            <p class="subtitle">Sin seguridad, cualquier persona en internet puede alterar nuestra base de datos.</p>
+
+            <div class="grid-2">
+                <div class="card danger">
+                    <div class="card-header" style="color: var(--danger);">❌ API Sin Seguridad</div>
+                    <ul>
+                        <li>⚠️ Endpoints abiertos a cualquier solicitud anónima.</li>
+                        <li>⚠️ Cualquier cliente puede crear, editar o borrar productos.</li>
+                        <li>⚠️ No se sabe quién realizó una modificación en la base de datos.</li>
+                        <li>⚠️ <strong>Analogía:</strong> Una tienda sin puertas, sin cajero y con la caja fuerte abierta.</li>
+                    </ul>
+                </div>
+                <div class="card success">
+                    <div class="card-header" style="color: var(--success);">✅ API con JWT y RBAC</div>
+                    <ul>
+                        <li>🔒 <strong>Autenticación:</strong> Valida usuario y contraseña encriptada (BCrypt).</li>
+                        <li>🎟️ <strong>Emisión de Token:</strong> El servidor entrega un pase digital firmado (JWT).</li>
+                        <li>⚡ <strong>Stateless:</strong> El servidor no gasta memoria guardando sesiones.</li>
+                        <li>👑 <strong>RBAC:</strong> Solo el rol ADMIN puede crear o borrar productos.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: PREGUNTA 1: AUTENTICACIÓN VS AUTORIZACIÓN -->
+        <div class="slide" data-notes="Este concepto suele confundir en evaluaciones. Enfatizar: Autenticación es validar quién eres (ej. cédula, huella, login). Autorización es validar qué tienes permitido hacer (ej. entrar a la sala VIP). Primero te autenticas, luego te autorizan.">
+            <span class="badge">INVESTIGACIÓN PREVIA • PREGUNTA 1</span>
+            <h2 class="title">Autenticación vs. Autorización</h2>
+            <p class="subtitle">Dos conceptos fundamentales de seguridad que NO son lo mismo.</p>
+
+            <div class="grid-2">
+                <div class="card highlight">
+                    <div class="card-header" style="color: var(--primary);">🔑 1. Autenticación (¿Quién eres?)</div>
+                    <ul>
+                        <li>• Valida la <strong>identidad</strong> del usuario.</li>
+                        <li>• Comprueba credenciales (email y password).</li>
+                        <li>• Si son correctas: <em>"¡Bienvenido, sé quién eres!"</em></li>
+                        <li>• <strong>Endpoint:</strong> <code>POST /api/auth/login</code></li>
+                        <li>• <strong>Analogía:</strong> Mostrar tu documento de identidad en portería.</li>
+                    </ul>
+                </div>
+                <div class="card purple">
+                    <div class="card-header" style="color: var(--purple);">🛡️ 2. Autorización (¿Qué puedes hacer?)</div>
+                    <ul>
+                        <li>• Valida los <strong>permisos o privilegios</strong>.</li>
+                        <li>• Ocurre DESPUÉS de estar autenticado.</li>
+                        <li>• Determina si tienes el rol para ejecutar la acción.</li>
+                        <li>• En nuestra API: Solo <code>ADMIN</code> crea o borra productos.</li>
+                        <li>• <strong>Analogía:</strong> Tu carné te permite entrar a la biblioteca, pero no al data center.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: PREGUNTA 2: QUÉ ES UN JWT -->
+        <div class="slide" data-notes="Muestren las tres partes del token. Expliquen que el Header y Payload están en Base64 (se pueden leer en jwt.io), pero lo que garantiza la seguridad es la FIRMA (Signature). Si alguien altera el rol en el Payload, la firma no cuadra y Spring Security lo rechaza.">
+            <span class="badge">INVESTIGACIÓN PREVIA • PREGUNTA 2</span>
+            <h2 class="title">¿Qué es un Token JWT y cómo se compone?</h2>
+            <p class="subtitle">JSON Web Token (RFC 7519): Estándar compacto y autónomo para transmitir información segura.</p>
+
+            <div class="grid-3">
+                <div class="card danger">
+                    <div class="card-header" style="color: var(--danger);">1. HEADER</div>
+                    <ul>
+                        <li>• Metadatos del token.</li>
+                        <li>• Tipo: <code>JWT</code>.</li>
+                        <li>• Algoritmo criptográfico: ej. <code>HS256</code>.</li>
+                    </ul>
+                    <div class="code-box">{"alg": "HS256", "typ": "JWT"}</div>
+                </div>
+                <div class="card purple">
+                    <div class="card-header" style="color: var(--purple);">2. PAYLOAD (Claims)</div>
+                    <ul>
+                        <li>• Datos del usuario (declaraciones).</li>
+                        <li>• <code>sub</code>: email del usuario.</li>
+                        <li>• <code>rol</code>: <code>ADMIN</code> o <code>USER</code>.</li>
+                        <li>• <code>exp</code>: fecha de caducidad.</li>
+                    </ul>
+                    <div class="code-box">{"sub": "admin@sena.com", "rol": "ADMIN"}</div>
+                </div>
+                <div class="card highlight">
+                    <div class="card-header" style="color: var(--primary);">3. SIGNATURE (Firma)</div>
+                    <ul>
+                        <li>• Garantiza la integridad.</li>
+                        <li>• Creada con: <code>Header + Payload + CLAVE_SECRETA</code>.</li>
+                        <li>• <strong>Inviolable:</strong> Si alguien cambia su rol a ADMIN, la firma se rompe.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: PREGUNTA 3: RBAC -->
+        <div class="slide" data-notes="Expliquen RBAC. Pregunten a la clase: ¿Cómo dividimos los permisos en una tienda virtual? Mostramos los 3 niveles: Público (ver catálogo), Usuario regular (comprar/ver), y Administrador (gestión total).">
+            <span class="badge">INVESTIGACIÓN PREVIA • PREGUNTA 3</span>
+            <h2 class="title">RBAC (Control de Acceso Basado en Roles)</h2>
+            <p class="subtitle">Asignación de permisos a roles en lugar de a usuarios individuales.</p>
+
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-header" style="color: var(--text-muted);">🌐 PÚBLICO (Anónimo)</div>
+                    <ul>
+                        <li>• Ver catálogo de productos:</li>
+                        <li>&nbsp;&nbsp;<code>GET /apiproductos/list</code></li>
+                        <li>• Iniciar sesión:</li>
+                        <li>&nbsp;&nbsp;<code>POST /api/auth/login</code></li>
+                        <li>• Registro de cuentas.</li>
+                    </ul>
+                </div>
+                <div class="card warning">
+                    <div class="card-header" style="color: var(--warning);">👤 ROL USER (Cliente)</div>
+                    <ul>
+                        <li>• Navegar en la tienda.</li>
+                        <li>• Ver sus pedidos.</li>
+                        <li>• ⛔ <strong>NO puede crear productos.</strong></li>
+                        <li>• ⛔ <strong>NO puede borrar productos.</strong></li>
+                        <li>• Respuesta: <code>403 Forbidden</code>.</li>
+                    </ul>
+                </div>
+                <div class="card success">
+                    <div class="card-header" style="color: var(--success);">👑 ROL ADMIN (Administrador)</div>
+                    <ul>
+                        <li>• Control total del inventario:</li>
+                        <li>&nbsp;&nbsp;✅ <code>POST /create</code></li>
+                        <li>&nbsp;&nbsp;✅ <code>PUT /update/{id}</code></li>
+                        <li>&nbsp;&nbsp;✅ <code>DELETE /delete/{id}</code></li>
+                        <li>• Permiso concedido con token ADMIN.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: PREGUNTA 4: TEXTO PLANO VS BCRYPT -->
+        <div class="slide" data-notes="Muestren por qué almacenar en texto plano es un crimen en ingeniería de software. Expliquen que el Hashing es UNIDIRECCIONAL (no se puede regresar). BCrypt incluye una 'sal' aleatoria para que dos usuarios con la misma clave tengan hashes completamente diferentes.">
+            <span class="badge">INVESTIGACIÓN PREVIA • PREGUNTA 4</span>
+            <h2 class="title">¿Por qué nunca guardar contraseñas en texto plano?</h2>
+            <p class="subtitle">La diferencia entre un sistema vulnerable y uno blindado con BCrypt.</p>
+
+            <div class="grid-2">
+                <div class="card danger">
+                    <div class="card-header" style="color: var(--danger);">⚠️ Riesgos del Texto Plano</div>
+                    <ul>
+                        <li>• Ante cualquier filtración de base de datos, todas las contraseñas quedan expuestas.</li>
+                        <li>• Los usuarios suelen repetir contraseñas en sus correos o bancos.</li>
+                        <li>• Los propios administradores o desarrolladores podrían ver contraseñas ajenas.</li>
+                        <li>• Viola leyes de privacidad y normativas de seguridad (GDPR / ISO 27001).</li>
+                    </ul>
+                </div>
+                <div class="card success">
+                    <div class="card-header" style="color: var(--success);">🔒 La Solución: Hashing con BCrypt</div>
+                    <ul>
+                        <li>• <strong>Unidireccional:</strong> Es matemáticamente imposible 'deshashear' una clave.</li>
+                        <li>• <strong>Salt (Sal aleatoria):</strong> Agrega caracteres aleatorios únicos a cada clave contra Rainbow Tables.</li>
+                        <li>• <strong>Factor de Costo:</strong> Ralentiza intencionalmente el cómputo para hacer inviable la fuerza bruta.</li>
+                        <li>• Implementado con <code>BCryptPasswordEncoder</code> en Spring Security.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: ARQUITECTURA EN SPRING BOOT -->
+        <div class="slide" data-notes="Aquí mostramos las clases que construimos en el proyecto. Expliquen cómo interactúan SecurityConfig, JwtService y JwtAuthenticationFilter.">
+            <span class="badge">CONSTRUCCIÓN TÉCNICA</span>
+            <h2 class="title">Arquitectura Implementada en Spring Boot</h2>
+            <p class="subtitle">Estructura modular y limpia dentro de <code>com.sena.springecommerce</code>.</p>
+
+            <div class="grid-2">
+                <div class="card highlight">
+                    <div class="card-header" style="color: var(--primary);">⚙️ SecurityConfig & JwtService</div>
+                    <ul>
+                        <li>• <strong>SecurityConfig:</strong> Define la cadena de filtros, desactiva CSRF, establece modo Stateless y autoriza rutas según roles.</li>
+                        <li>• <strong>JwtService:</strong> Genera y firma el token con clave HMAC-SHA256 y extrae el usuario y rol.</li>
+                    </ul>
+                </div>
+                <div class="card purple">
+                    <div class="card-header" style="color: var(--purple);">🛡️ Filtro y Manejadores de Excepción</div>
+                    <ul>
+                        <li>• <strong>JwtAuthenticationFilter:</strong> Intercepta la cabecera <code>Authorization</code> en cada petición.</li>
+                        <li>• <strong>JwtAuthenticationEntryPoint:</strong> Responde con JSON claro ante error <code>401 Unauthorized</code>.</li>
+                        <li>• <strong>CustomAccessDeniedHandler:</strong> Responde con JSON ante error <code>403 Forbidden</code>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: CÓMO SE ENVÍA EL TOKEN HTTP -->
+        <div class="slide" data-notes="Expliquen qué significa 'Bearer' (al portador). En Postman no tenemos que escribirlo a mano en los headers si usamos la pestaña 'Authorization -> Bearer Token'.">
+            <span class="badge">PASO A PASO • PROTOCOLO HTTP</span>
+            <h2 class="title">¿Cómo se envía el Token en la Cabecera?</h2>
+            <p class="subtitle">El estándar de la industria: Cabecera <code>Authorization</code> con prefijo <code>Bearer</code>.</p>
+
+            <div class="card highlight" style="margin-bottom: 1.25rem;">
+                <div class="card-header" style="color: var(--primary);">📡 Cabecera HTTP Oficial</div>
+                <div class="code-box" style="font-size: 1rem; color: #f8fafc;">
+POST /apiproductos/create HTTP/1.1<br>
+Host: localhost:8080<br>
+Content-Type: application/json<br>
+<span style="color: #38bdf8; font-weight: bold;">Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbkBzZW5hLmNvbSI...</span>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">¿Qué significa 'Bearer'?</div>
+                    <ul>
+                        <li>• Significa literalmente <strong>"al portador"</strong>.</li>
+                        <li>• Como un cheque al portador: la persona que posea y presente el token tiene los derechos autorizados.</li>
+                    </ul>
+                </div>
+                <div class="card success">
+                    <div class="card-header" style="color: var(--success);">Configuración en Postman</div>
+                    <ul>
+                        <li>• Pestaña <strong>Authorization</strong> $\rightarrow$ Tipo: <strong>Bearer Token</strong>.</li>
+                        <li>• Postman se encarga de inyectar automáticamente el encabezado.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: DIAGRAMA DE FLUJO -->
+        <div class="slide" data-notes="Este es el diagrama de los 4 pasos. Señalen con el puntero cada paso: 1. Login exitoso, 2. Petición sin token rechazada con 401, 3. Petición con rol USER rechazada con 403, 4. Petición con rol ADMIN aprobada con 201.">
+            <span class="badge">DIAGRAMA OFICIAL</span>
+            <h2 class="title">Diagrama del Flujo de Autenticación y Autorización</h2>
+            <p class="subtitle">Los 4 estados que probaremos en vivo con la clase.</p>
+
+            <div class="grid-4">
+                <div class="card highlight">
+                    <span class="step-pill">PASO 1</span>
+                    <div class="card-header" style="margin-top: 0.5rem; color: var(--primary);">Login Exitoso</div>
+                    <ul>
+                        <li>• POST <code>/api/auth/login</code></li>
+                        <li>• Valida BCrypt.</li>
+                        <li>• Devuelve Token JWT.</li>
+                        <li>• <strong>Status: 200 OK</strong></li>
+                    </ul>
+                </div>
+                <div class="card danger">
+                    <span class="step-pill" style="background: var(--danger);">PASO 2</span>
+                    <div class="card-header" style="margin-top: 0.5rem; color: var(--danger);">Sin Token</div>
+                    <ul>
+                        <li>• POST <code>/apiproductos/create</code></li>
+                        <li>• Sin cabecera.</li>
+                        <li>• Bloqueo inmediato.</li>
+                        <li>• <strong>Status: 401 Unauthorized</strong></li>
+                    </ul>
+                </div>
+                <div class="card warning">
+                    <span class="step-pill" style="background: var(--warning);">PASO 3</span>
+                    <div class="card-header" style="margin-top: 0.5rem; color: var(--warning);">Token USER</div>
+                    <ul>
+                        <li>• Token de usuario normal.</li>
+                        <li>• Token válido, pero rol insuficiente.</li>
+                        <li>• <strong>Status: 403 Forbidden</strong></li>
+                    </ul>
+                </div>
+                <div class="card success">
+                    <span class="step-pill" style="background: var(--success);">PASO 4</span>
+                    <div class="card-header" style="margin-top: 0.5rem; color: var(--success);">Token ADMIN</div>
+                    <ul>
+                        <li>• Token de administrador.</li>
+                        <li>• Permiso concedido.</li>
+                        <li>• Producto registrado.</li>
+                        <li>• <strong>Status: 201 Created</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: TALLER PRÁCTICO EN VIVO -->
+        <div class="slide" data-notes="Momento interactivo de la clase: inviten a 2 compañeros a proyectar su Postman y ejecutar las peticiones de la colección para verificar los códigos 401, 403 y 201.">
+            <span class="badge">DINÁMICA EN CLASE • APRENDER ENSEÑANDO</span>
+            <h2 class="title">¡Taller en Vivo con los Compañeros!</h2>
+            <p class="subtitle">Prueba práctica paso a paso usando la Colección de Postman.</p>
+
+            <div class="grid-2">
+                <div class="card highlight">
+                    <div class="card-header" style="color: var(--primary);">👤 Cuentas de Demostración</div>
+                    <ul>
+                        <li>👑 <strong>Administrador:</strong></li>
+                        <li>&nbsp;&nbsp;Correo: <code>admin@sena.com</code> / Clave: <code>admin123</code></li>
+                        <li>&nbsp;&nbsp;Rol: <code>ADMIN</code> (Acceso total)</li>
+                        <br>
+                        <li>👤 <strong>Usuario Estándar:</strong></li>
+                        <li>&nbsp;&nbsp;Correo: <code>user@sena.com</code> / Clave: <code>user123</code></li>
+                        <li>&nbsp;&nbsp;Rol: <code>USER</code> (Solo lectura)</li>
+                    </ul>
+                </div>
+                <div class="card success">
+                    <div class="card-header" style="color: var(--success);">🧪 Reto para los Compañeros</div>
+                    <ul>
+                        <li>1️⃣ Importar la colección JSON en Postman.</li>
+                        <li>2️⃣ Consultar productos: <code>GET /list</code> (Público).</li>
+                        <li>3️⃣ Crear producto SIN token $\rightarrow$ <strong>Ver Error 401</strong>.</li>
+                        <li>4️⃣ Login como USER y crear producto $\rightarrow$ <strong>Ver Error 403</strong>.</li>
+                        <li>5️⃣ Login como ADMIN y crear producto $\rightarrow$ <strong>Ver Éxito 201</strong>.</li>
+                        <li>6️⃣ Borrar producto con ADMIN $\rightarrow$ <strong>Ver Éxito 200</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: ENTREGABLES Y CONCLUSIÓN -->
+        <div class="slide" data-notes="Cierre de la exposición. Agradezcan la atención del salón y abran el espacio para preguntas y respuestas.">
+            <span class="badge">CIERRE Y EVALUACIÓN</span>
+            <h2 class="title">Entregables Cumplidos y Preguntas</h2>
+            <p class="subtitle">Resumen final de los entregables del Tema 7.</p>
+
+            <div class="grid-3">
+                <div class="card highlight">
+                    <div class="card-header" style="color: var(--primary);">📁 Proyecto GitHub</div>
+                    <ul>
+                        <li>• Código funcional en Spring Boot 3.</li>
+                        <li>• Seeders automáticos de datos.</li>
+                        <li>• Repositorio actualizado.</li>
+                    </ul>
+                </div>
+                <div class="card success">
+                    <div class="card-header" style="color: var(--success);">📬 Colección Postman</div>
+                    <ul>
+                        <li>• Archivo JSON v2.1.0 listo.</li>
+                        <li>• Pruebas de 401, 403 y 200 automatizadas.</li>
+                    </ul>
+                </div>
+                <div class="card purple">
+                    <div class="card-header" style="color: var(--purple);">📊 Diagrama de Flujo</div>
+                    <ul>
+                        <li>• Diagrama de secuencia formal.</li>
+                        <li>• Ciclo de vida y validación del JWT.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 1.25rem; text-align: center; border-color: var(--primary); background: rgba(56, 189, 248, 0.05);">
+                <h3 style="font-size: 1.3rem; color: #ffffff;">🎉 ¡Muchas gracias por su atención!</h3>
+                <p style="color: var(--text-muted); margin-top: 0.25rem;">¿Tienen alguna pregunta o inquietud sobre Spring Security, JWT o RBAC?</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Speaker Notes Drawer -->
+    <div class="notes-drawer" id="notesDrawer">
+        <div class="notes-header">🎤 Guion del Expositor (Lo que debes decir):</div>
+        <div class="notes-content" id="notesText"></div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="controls">
+        <div class="counter" id="slideCounter">Diapositiva 1 de 11</div>
+        <div class="btn-group">
+            <button class="btn" id="btnNotes" onclick="toggleNotes()">📝 Ver Guion / Notas</button>
+            <button class="btn" onclick="prevSlide()">⬅️ Anterior</button>
+            <button class="btn primary" onclick="nextSlide()">Siguiente ➡️</button>
+            <button class="btn" onclick="toggleFullScreen()">🖥️ Pantalla Completa</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progressBar = document.getElementById('progressBar');
+        const slideCounter = document.getElementById('slideCounter');
+        const notesDrawer = document.getElementById('notesDrawer');
+        const notesText = document.getElementById('notesText');
+
+        function updateSlide() {
+            slides.forEach((s, idx) => {
+                s.classList.toggle('active', idx === currentSlide);
+            });
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = progress + '%';
+            slideCounter.textContent = `Diapositiva ${currentSlide + 1} de ${totalSlides}`;
+            notesText.textContent = slides[currentSlide].getAttribute('data-notes') || 'Sin notas para esta diapositiva.';
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        function toggleNotes() {
+            notesDrawer.classList.toggle('open');
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            } else if (e.key.toLowerCase() === 'n') {
+                toggleNotes();
+            } else if (e.key.toLowerCase() === 'f') {
+                toggleFullScreen();
+            }
+        });
+
+        // Initialize notes
+        updateSlide();
+    </script>
+</body>
+</html>

@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SenaEcommerce · Tienda Segura con Spring Boot 3 & JWT (RBAC)</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- FontAwesome 6.5.1 Pro Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    
+    <!-- SweetAlert2 Modern UI -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --sena-green: #39A900;
+            --sena-green-hover: #2e8b00;
+            --sena-emerald: #059669;
+            --sena-dark: #0f172a;
+            --sena-darker: #090d16;
+            --sena-slate: #1e293b;
+            --sena-surface: #ffffff;
+            --sena-bg: #f8fafc;
+            --sena-border: #e2e8f0;
+            --sena-footer: #072616;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--sena-bg);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, h6, .brand-font {
+            font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.02em;
+        }
+
+        /* BARRA SUPERIOR INFORMATIVA (TOP BAR) */
+        .top-announcement-bar {
+            background: linear-gradient(90deg, #09131f 0%, #0f2719 50%, #09131f 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            padding: 0.45rem 0;
+        }
+        .top-announcement-bar a {
+            color: #4ade80;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .top-announcement-bar a:hover {
+            text-decoration: underline;
+        }
+
+        /* NAVBAR PRINCIPAL ULTRA PROFESIONAL */
+        .navbar-custom {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            transition: all 0.3s ease;
+        }
+
+        .brand-badge {
+            background: rgba(57, 169, 0, 0.15);
+            border: 1px solid rgba(57, 169, 0, 0.35);
+            color: #4ade80;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.2rem 0.55rem;
+            border-radius: 9999px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .nav-link-custom {
+            color: #94a3b8 !important;
+            font-weight: 600;
+            font-size: 0.92rem;
+            padding: 0.55rem 0.95rem !important;
+            border-radius: 0.65rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+        .nav-link-custom:hover {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .nav-link-custom.active {
+            color: #ffffff !important;
+            background: rgba(57, 169, 0, 0.2);
+            border: 1px solid rgba(57, 169, 0, 0.3);
+        }
+
+        /* BOTONES DEL HEADER */
+        .btn-cart-nav {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f1f5f9;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.5rem 1.15rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .btn-cart-nav:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-1px);
+        }
+        .cart-pill-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 800;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45);
+        }
+
+        .btn-sena-login {
+            background: linear-gradient(135deg, #39A900 0%, #2e8b00 100%);
+            border: none;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 0.55rem 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 14px rgba(57, 169, 0, 0.3);
+            transition: all 0.2s ease;
+        }
+        .btn-sena-login:hover {
+            background: linear-gradient(135deg, #42c200 0%, #349d00 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(57, 169, 0, 0.4);
+            color: #ffffff;
+        }
+
+        .user-dropdown-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0.4rem 0.9rem;
+            border-radius: 9999px;
+            transition: all 0.2s ease;
+        }
+        .user-dropdown-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* HERO BANNER MODERNO */
+        .hero-banner-pro {
+            background: radial-gradient(circle at 10% 20%, rgba(57, 169, 0, 0.15) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(2, 132, 199, 0.15) 0%, transparent 45%),
+                        linear-gradient(135deg, #090e17 0%, #0f172a 60%, #0b1f13 100%);
+            color: white;
+            border-radius: 1.5rem;
+            padding: 3.25rem 2.5rem;
+            margin-bottom: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.35);
+        }
+
+        .hero-title-gradient {
+            background: linear-gradient(135deg, #ffffff 30%, #a7f3d0 70%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        /* DEMO CARD EN EL HERO */
+        .demo-panel-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 1.25rem;
+            padding: 1.35rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .btn-quick-role {
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.65rem 0.9rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            border: 1px solid transparent;
+        }
+        .btn-quick-admin {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+        }
+        .btn-quick-admin:hover {
+            background: rgba(239, 68, 68, 0.25);
+            border-color: rgba(239, 68, 68, 0.6);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+        .btn-quick-user {
+            background: rgba(14, 165, 233, 0.15);
+            border-color: rgba(14, 165, 233, 0.35);
+            color: #7dd3fc;
+        }
+        .btn-quick-user:hover {
+            background: rgba(14, 165, 233, 0.25);
+            border-color: rgba(14, 165, 233, 0.6);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* TARJETAS DE BENEFICIOS (CONFORME A LA FOTO DEL USUARIO) */
+        .benefit-card-v2 {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.25rem;
+            padding: 1.25rem 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 1.15rem;
+            box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.04);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            height: 100%;
+        }
+        .benefit-card-v2:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -4px rgba(15, 23, 42, 0.08);
+            border-color: #cbd5e1;
+        }
+        .benefit-icon-container {
+            width: 50px;
+            height: 50px;
+            min-width: 50px;
+            border-radius: 1rem;
+            background: #ecfdf5;
+            color: #059669;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.1);
+        }
+
+        /* BARRA DE FILTROS & BÚSQUEDA */
+        .filter-toolbar {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.25rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.03);
+        }
+        .category-pill {
+            background: #f1f5f9;
+            border: 1px solid transparent;
+            color: #475569;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.45rem 1rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .category-pill:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+        .category-pill.active {
+            background: #0f172a;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        }
+
+        .select-sort-custom {
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-radius: 0.85rem;
+            padding: 0.55rem 2.2rem 0.55rem 1rem;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            transition: all 0.2s ease;
+        }
+        .select-sort-custom:focus {
+            border-color: #39A900;
+            box-shadow: 0 0 0 3px rgba(57, 169, 0, 0.15);
+        }
+
+        .search-input-group {
+            border-radius: 0.85rem;
+            overflow: hidden;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+            transition: all 0.2s ease;
+        }
+        .search-input-group:focus-within {
+            border-color: #39A900;
+            box-shadow: 0 0 0 3px rgba(57, 169, 0, 0.15);
+        }
+        .search-input-group input {
+            border: none;
+            box-shadow: none !important;
+            font-size: 0.9rem;
+            padding: 0.55rem 0.85rem;
+        }
+        .search-input-group .input-group-text {
+            background: #ffffff;
+            border: none;
+        }
+
+        /* TARJETA DE PRODUCTO PROFESIONAL */
+        .product-card-pro {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.35rem;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+            position: relative;
+        }
+        .product-card-pro:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 30px -10px rgba(15, 23, 42, 0.12);
+            border-color: #cbd5e1;
+        }
+        .product-img-box {
+            height: 210px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .product-img-box img {
+            max-height: 170px;
+            max-width: 90%;
+            object-fit: contain;
+            transition: transform 0.4s ease;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.08));
+        }
+        .product-card-pro:hover .product-img-box img {
+            transform: scale(1.08);
+        }
+
+        .stock-badge-pill {
+            position: absolute;
+            top: 0.9rem;
+            left: 0.9rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.3rem 0.65rem;
+            border-radius: 9999px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            letter-spacing: 0.02em;
+        }
+        .category-tag-pill {
+            position: absolute;
+            top: 0.9rem;
+            right: 0.9rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.3rem 0.65rem;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(6px);
+            color: #475569;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .product-info-body {
+            padding: 1.35rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        .product-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.35rem;
+            line-height: 1.35;
+        }
+        .product-desc {
+            font-size: 0.82rem;
+            color: #64748b;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 1.15rem;
+            flex-grow: 1;
+        }
+
+        .product-price-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #059669;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+
+        .btn-add-cart {
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.55rem 1.1rem;
+            border-radius: 0.75rem;
+            border: none;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-add-cart:hover:not(:disabled) {
+            background: #39A900;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(57, 169, 0, 0.35);
+        }
+        .btn-add-cart:disabled {
+            background: #cbd5e1;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* INSPECTOR JWT MODAL ELEGANTE */
+        .jwt-inspector-box {
+            background: #090d16;
+            border: 1px solid #1e293b;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            color: #f1f5f9;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.82rem;
+        }
+        .jwt-part-header {
+            color: #fb7185;
+            font-weight: 700;
+        }
+        .jwt-part-payload {
+            color: #c084fc;
+            font-weight: 700;
+        }
+        .jwt-part-signature {
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        /* PIE DE PÁGINA INSTITUCIONAL PROFESIONAL (FOTO 3) */
+        .footer-sena-pro {
+            background: var(--sena-footer);
+            color: #cbd5e1;
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .footer-sena-pro a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+        .footer-sena-pro a:hover {
+            color: #ffffff;
+        }
+        .footer-icon-brand-pro {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.85rem;
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+
+        /* MODALES */
+        .modal-content {
+            border-radius: 1.5rem;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .modal-header {
+            background: #0f172a;
+            color: white;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP ANNOUNCEMENT BAR (SENA CIMM) -->
+    <div class="top-announcement-bar text-center">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success" style="font-size: 0.68rem; padding: 0.2rem 0.5rem;">SENA CIMM</span>
+                <span>Tema 7: <strong>Autenticación con JWT & Roles (RBAC)</strong> en Spring Boot 3</span>
+            </div>
+            <div class="d-none d-md-flex align-items-center gap-3">
+                <span><i class="fa-solid fa-lock text-success me-1"></i> Spring Security 6</span>
+                <span><i class="fa-solid fa-database text-warning me-1"></i> MySQL 8</span>
+                <a href="#storeView" class="ms-2"><i class="fa-solid fa-arrow-down me-1"></i> Ir al Catálogo</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVBAR PRINCIPAL -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top py-2">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#" onclick="showStoreView()">
+                <div class="footer-icon-brand-pro" style="width: 38px; height: 38px; font-size: 1rem;">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                </div>
+                <div>
+                    <span class="fw-bold fs-4 tracking-tight text-white brand-font">Sena<span style="color: #39A900;">Ecommerce</span></span>
+                    <span class="brand-badge ms-2 d-none d-sm-inline-block">JWT + RBAC</span>
+                </div>
+            </a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                    <li class="nav-item">
+                        <a class="nav-link-custom active" id="navLinkStore" href="#" onclick="showStoreView()">
+                            <i class="fa-solid fa-store"></i> Tienda
+                        </a>
+                    </li>
+                    <li class="nav-item" id="navItemAdmin" style="display: none;">
+                        <a class="nav-link-custom text-warning" id="navLinkAdmin" href="#" onclick="showAdminView()">
+                            <i class="fa-solid fa-shield-halved text-danger"></i> Panel Admin
+                        </a>
+                    </li>
+                    <li class="nav-item" id="navItemOrders" style="display: none;">
+                        <a class="nav-link-custom" href="#" onclick="showOrdersModal()">
+                            <i class="fa-solid fa-receipt"></i> Mis Órdenes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-custom text-info" href="#" onclick="showJwtInspectorModal()">
+                            <i class="fa-solid fa-key"></i> Inspector JWT
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- DERECHA: CARRITO Y ESTADO DE SESIÓN -->
+                <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+                    <!-- Botón Carrito -->
+                    <button class="btn btn-cart-nav" onclick="openCart()">
+                        <i class="fa-solid fa-cart-shopping me-1 text-warning"></i>
+                        <span>Carrito</span>
+                        <span class="cart-pill-count" id="cartBadge">0</span>
+                    </button>
+
+                    <!-- SECCIÓN VISITANTE: BOTÓN INICIAR SESIÓN (SE OCULTA SI ESTÁ LOGUEADO) -->
+                    <div id="authSectionGuest">
+                        <button class="btn btn-sena-login" onclick="openAuthModal('login')">
+                            <i class="fa-solid fa-right-to-bracket me-1"></i> Iniciar Sesión
+                        </button>
+                    </div>
+
+                    <!-- SECCIÓN AUTENTICADO: PERFIL DEL USUARIO CON DROPDOWN -->
+                    <div id="authSectionUser" class="dropdown" style="display: none;">
+                        <button class="btn user-dropdown-btn d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 32px; height: 32px; font-size: 0.85rem;" id="userAvatarInitials">
+                                U
+                            </div>
+                            <div class="text-start d-none d-sm-block">
+                                <div class="small fw-bold text-white lh-1" id="userNameLabel">Usuario</div>
+                                <span class="badge py-0 px-2 mt-1" id="userRoleBadge" style="font-size: 0.68rem;">USER</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-white-50 small ms-1"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 mt-2 py-2" style="min-width: 230px;">
+                            <li class="px-3 py-2 border-bottom">
+                                <small class="text-muted d-block">Conectado como:</small>
+                                <span class="fw-bold text-dark d-block text-truncate" id="userEmailHeader">email@sena.com</span>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="#" onclick="showJwtInspectorModal()">
+                                    <i class="fa-solid fa-code text-info me-2"></i> Inspeccionar mi Token
+                                </a>
+                            </li>
+                            <li id="adminMenuOption" style="display: none;">
+                                <a class="dropdown-item py-2 text-danger fw-semibold" href="#" onclick="showAdminView()">
+                                    <i class="fa-solid fa-screwdriver-wrench me-2"></i> Gestión de Inventario
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" href="#" onclick="showOrdersModal()">
+                                    <i class="fa-solid fa-box-archive text-success me-2"></i> Historial de Pedidos
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <a class="dropdown-item py-2 text-danger fw-bold" href="#" onclick="logout()">
+                                    <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Cerrar Sesión
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="container my-4">
+
+        <!-- HERO BANNER PROFESIONAL -->
+        <div class="hero-banner-pro">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-10 border border-white border-opacity-20 mb-3">
+                        <span class="spinner-grow spinner-grow-sm text-success" role="status" style="width: 8px; height: 8px;"></span>
+                        <span class="small fw-semibold text-white">Demostración Práctica RBAC & JWT Activa</span>
+                    </div>
+                    
+                    <h1 class="display-6 fw-bold mb-3 hero-title-gradient">
+                        Comercio Electrónico Seguro con Control de Roles
+                    </h1>
+                    
+                    <p class="text-light text-opacity-80 fs-6 mb-4" style="line-height: 1.65; max-width: 580px;">
+                        Catálogo de productos protegido mediante <strong>Spring Security 6</strong> y <strong>JJWT</strong>. 
+                        Explora la tienda, gestiona el carrito de compras y observa en tiempo real cómo los privilegios de creación y borrado se autorizan únicamente al rol <code>ADMIN</code>.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <div class="d-inline-flex align-items-center gap-2 bg-black bg-opacity-30 border border-white border-opacity-10 px-3 py-2 rounded-3">
+                            <span class="small text-white-50">Estado actual:</span>
+                            <span id="currentStatusBadge" class="badge bg-secondary px-2 py-1"><i class="fa-solid fa-user-xmark me-1"></i> Visitante (No autenticado)</span>
+                        </div>
+                        <button class="btn btn-sm btn-outline-info rounded-3 px-3 py-2 fw-semibold" onclick="showJwtInspectorModal()">
+                            <i class="fa-solid fa-key me-1"></i> Inspeccionar Claims
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PANEL LATERAL DE DEMOSTRACIÓN (1 CLIC PARA EL INSTRUCTOR) -->
+                <div class="col-lg-5">
+                    <div class="demo-panel-box">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <div class="fw-bold text-white d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-bolt text-warning"></i>
+                                <span>Accesos Rápidos de Prueba</span>
+                            </div>
+                            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 small">Tema 7</span>
+                        </div>
+                        <p class="small text-white-50 mb-3">
+                            Cambia de rol con un solo clic para exponer ante el instructor:
+                        </p>
+                        
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-quick-role btn-quick-admin" onclick="quickLogin('admin@sena.com', 'admin123')">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                                        <i class="fa-solid fa-shield"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Ingresar como ADMIN</div>
+                                        <div style="font-size: 0.72rem; opacity: 0.85;">admin@sena.com · Permiso total</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+
+                            <button class="btn btn-quick-role btn-quick-user" onclick="quickLogin('user@sena.com', 'user123')">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">Ingresar como USER</div>
+                                        <div style="font-size: 0.72rem; opacity: 0.85;">user@sena.com · Solo compra</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+
+                        <div class="mt-3 pt-2 border-top border-white border-opacity-10 d-flex justify-content-between align-items-center small text-white-50">
+                            <span>Hash seguro en BD:</span>
+                            <span class="badge bg-dark text-success border border-success border-opacity-25">BCrypt $2a$10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TARJETAS DE BENEFICIOS / PROPUESTA DE VALOR (FOTO 2 DEL USUARIO) -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="benefit-card-v2">
+                    <div class="benefit-icon-container">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Envío nacional</h6>
+                        <span class="text-muted small">Despacho en 2 a 5 días</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="benefit-card-v2">
+                    <div class="benefit-icon-container">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Pago protegido</h6>
+                        <span class="text-muted small">Sesión firmada con JWT</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="benefit-card-v2">
+                    <div class="benefit-icon-container">
+                        <i class="fa-solid fa-arrow-rotate-left"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Devoluciones</h6>
+                        <span class="text-muted small">Hasta 30 días</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="benefit-card-v2">
+                    <div class="benefit-icon-container">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Soporte</h6>
+                        <span class="text-muted small">Lunes a sábado</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA 1: TIENDA Y CATÁLOGO DE PRODUCTOS -->
+        <section id="storeView">
+            <!-- BARRA DE HERRAMIENTAS: BÚSQUEDA, ORDEN Y FILTRO RÁPIDO -->
+            <div class="filter-toolbar">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-5">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-bold text-dark fs-5 mb-0">Catálogo</span>
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 small" id="productsCountBadge">Cargando...</span>
+                        </div>
+                        <p class="text-muted small mb-0">Listado público consumido desde <code>GET /apiproductos/list</code></p>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="d-flex flex-wrap align-items-center justify-content-lg-end gap-2">
+                            <!-- MENÚ DESPLEGABLE "ORDENAR POR" (FOTO 1 DEL USUARIO) -->
+                            <select id="sortSelect" class="form-select select-sort-custom" onchange="filterProducts()" style="min-width: 210px; max-width: 220px;">
+                                <option value="default" selected>Ordenar por</option>
+                                <option value="price-asc">Precio: menor a mayor</option>
+                                <option value="price-desc">Precio: mayor a menor</option>
+                                <option value="name-asc">Nombre A-Z</option>
+                            </select>
+
+                            <!-- CAMPO DE BÚSQUEDA -->
+                            <div class="input-group search-input-group" style="min-width: 220px; max-width: 260px;">
+                                <span class="input-group-text"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                                <input type="text" id="searchInput" class="form-control" placeholder="Buscar producto..." onkeyup="filterProducts()">
+                            </div>
+
+                            <!-- BOTÓN DE RECARGAR -->
+                            <button class="btn btn-outline-secondary rounded-3" onclick="loadProducts()" title="Recargar catálogo">
+                                <i class="fa-solid fa-rotate"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CATEGORÍAS RÁPIDAS -->
+                <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+                    <span class="category-pill active" onclick="setCategoryFilter('all', this)">Todos</span>
+                    <span class="category-pill" onclick="setCategoryFilter('laptop', this)"><i class="fa-solid fa-laptop me-1"></i> Portátiles</span>
+                    <span class="category-pill" onclick="setCategoryFilter('mouse', this)"><i class="fa-solid fa-mouse me-1"></i> Periféricos</span>
+                    <span class="category-pill" onclick="setCategoryFilter('audio', this)"><i class="fa-solid fa-headphones me-1"></i> Audio & Gamer</span>
+                    <span class="category-pill" onclick="setCategoryFilter('teclado', this)"><i class="fa-solid fa-keyboard me-1"></i> Teclados</span>
+                </div>
+            </div>
+
+            <!-- GRID DINÁMICO DE PRODUCTOS -->
+            <div class="row g-4" id="productsGrid">
+                <div class="col-12 text-center py-5">
+                    <div class="spinner-border text-success" role="status"></div>
+                    <p class="mt-2 text-muted fw-semibold">Consultando catálogo seguro desde MySQL...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VISTA 2: PANEL DE ADMINISTRACIÓN DE PRODUCTOS (SOLO VISIBLE CON ROL ADMIN) -->
+        <section id="adminView" style="display: none;">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-dark text-white p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="badge bg-danger mb-2 px-3 py-1 fw-bold"><i class="fa-solid fa-shield-halved me-1"></i> Zona Protegida RBAC [hasRole('ADMIN')]</span>
+                        <h4 class="mb-0 fw-bold brand-font">Panel de Control de Inventario</h4>
+                        <small class="text-white-50">Crear, actualizar y eliminar registros mediante endpoints protegidos con JWT</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success fw-bold px-3 py-2 rounded-3" onclick="openProductModal()">
+                            <i class="fa-solid fa-plus me-1"></i> Nuevo Producto
+                        </button>
+                        <button class="btn btn-outline-light rounded-3 px-3 py-2" onclick="showStoreView()">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Volver a la Tienda
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- LLAMADO DE ATENCIÓN EDUCATIVO PARA LA EXPOSICIÓN -->
+                    <div class="alert alert-warning border-0 rounded-4 d-flex flex-wrap align-items-center justify-content-between p-3 mb-4 shadow-sm" role="alert">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; min-width: 42px;">
+                                <i class="fa-solid fa-triangle-exclamation fs-5"></i>
+                            </div>
+                            <div>
+                                <strong class="d-block text-dark">Prueba de Demostración Académica (RBAC):</strong>
+                                <span class="small text-muted">¿Qué responde el servidor si un usuario con rol <code>USER</code> intenta crear o eliminar un producto?</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-sm btn-dark rounded-3 px-3 py-2 mt-2 mt-md-0 fw-semibold" onclick="simulateUnauthorizedAdminAction()">
+                            <i class="fa-solid fa-bug text-warning me-1"></i> Probar Rechazo 403 Forbidden
+                        </button>
+                    </div>
+
+                    <!-- TABLA DE PRODUCTOS ADMINISTRADOS -->
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 70px;">ID</th>
+                                    <th>Producto</th>
+                                    <th>Descripción</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th class="text-end" style="width: 140px;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminProductsTable">
+                                <tr><td colspan="6" class="text-center py-4 text-muted">Cargando inventario...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA INSTITUCIONAL PROFESIONAL (FOTO 3 DEL USUARIO) -->
+    <footer class="footer-sena-pro py-5">
+        <div class="container">
+            <div class="row gy-4 mb-4">
+                <div class="col-lg-5">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="footer-icon-brand-pro">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
+                        <span class="fw-bold fs-3 text-white brand-font">Sena<span style="color: #39A900;">Ecommerce</span></span>
+                    </div>
+                    <p class="text-white-50 small mb-3" style="max-width: 420px; line-height: 1.65;">
+                        Proyecto académico de comercio electrónico con Spring Boot 3, Spring Security 6, JWT y MySQL.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-dark text-success border border-success border-opacity-25">Java 21</span>
+                        <span class="badge bg-dark text-info border border-info border-opacity-25">Spring Boot 3.5</span>
+                        <span class="badge bg-dark text-warning border border-warning border-opacity-25">JJWT 0.11</span>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <h6 class="fw-bold text-white mb-3">Tienda</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        <li><a href="#" onclick="showStoreView()"><i class="fa-solid fa-angle-right me-1 text-success"></i> Catálogo</a></li>
+                        <li><a href="#" onclick="openCart()"><i class="fa-solid fa-angle-right me-1 text-success"></i> Carrito</a></li>
+                        <li><a href="#" onclick="showOrdersModal()"><i class="fa-solid fa-angle-right me-1 text-success"></i> Mis órdenes</a></li>
+                        <li><a href="#" onclick="showJwtInspectorModal()"><i class="fa-solid fa-angle-right me-1 text-success"></i> Inspector JWT</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-6 col-lg-4">
+                    <h6 class="fw-bold text-white mb-3">Tecnología</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 text-white-50 mb-0">
+                        <li><i class="fa-solid fa-check text-success me-2"></i>Spring Boot 3 · Spring Security 6</li>
+                        <li><i class="fa-solid fa-check text-success me-2"></i>JJWT · BCrypt · MySQL</li>
+                        <li><i class="fa-solid fa-check text-success me-2"></i>Bootstrap 5 & FontAwesome 6</li>
+                        <li><i class="fa-solid fa-check text-success me-2"></i>Arquitectura Stateless (REST API)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="border-secondary opacity-25 my-4">
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-white-50">
+                <div>
+                    © 2026 Sena Ecommerce · Proyecto formativo
+                </div>
+                <div class="d-flex gap-3">
+                    <span>SENA Regional Boyacá · CIMM</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL DE AUTENTICACIÓN (LOGIN & REGISTRO) -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-success fs-5"></i>
+                        <h5 class="modal-title fw-bold" id="authModalTitle">Autenticación Segura (JWT)</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <!-- TABS -->
+                    <ul class="nav nav-pills nav-fill mb-3 bg-light p-1 rounded-3" id="authTabs" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link active fw-bold py-2 rounded-3" id="tab-login-btn" data-bs-toggle="pill" data-bs-target="#tab-login">Iniciar Sesión</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link fw-bold py-2 rounded-3" id="tab-register-btn" data-bs-toggle="pill" data-bs-target="#tab-register">Crear Cuenta</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- TAB LOGIN -->
+                        <div class="tab-pane fade show active" id="tab-login">
+                            <form id="loginForm" onsubmit="handleLogin(event)">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-secondary">Correo Electrónico</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-envelope text-muted"></i></span>
+                                        <input type="email" id="loginEmail" class="form-control border-start-0" required placeholder="ej: admin@sena.com">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-secondary">Contraseña</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                                        <input type="password" id="loginPassword" class="form-control border-start-0" required placeholder="••••••••">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100 py-2 fw-bold rounded-3 shadow-sm" id="btnLoginSubmit">
+                                    <i class="fa-solid fa-right-to-bracket me-1"></i> Validar Credenciales & Obtener Token
+                                </button>
+                            </form>
+
+                            <hr class="my-3">
+                            <div class="small text-muted mb-2 text-center fw-semibold">Relleno Rápido de Prueba:</div>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-danger btn-sm text-start py-2 rounded-3" onclick="fillLoginForm('admin@sena.com', 'admin123')">
+                                    <i class="fa-solid fa-shield me-1"></i> Llenar como <strong>ADMIN</strong> (admin@sena.com)
+                                </button>
+                                <button class="btn btn-outline-primary btn-sm text-start py-2 rounded-3" onclick="fillLoginForm('user@sena.com', 'user123')">
+                                    <i class="fa-solid fa-user me-1"></i> Llenar como <strong>USER</strong> (user@sena.com)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- TAB REGISTRO -->
+                        <div class="tab-pane fade" id="tab-register">
+                            <form id="registerForm" onsubmit="handleRegister(event)">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold text-secondary">Nombre Completo</label>
+                                    <input type="text" id="regNombre" class="form-control form-control-sm rounded-3" required placeholder="Nombre de usuario">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold text-secondary">Correo Electrónico</label>
+                                    <input type="email" id="regEmail" class="form-control form-control-sm rounded-3" required placeholder="correo@ejemplo.com">
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold text-secondary">Contraseña (Se cifrará con BCrypt)</label>
+                                    <input type="password" id="regPassword" class="form-control form-control-sm rounded-3" required placeholder="Mínimo 6 caracteres">
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold text-secondary">Teléfono</label>
+                                        <input type="text" id="regTelefono" class="form-control form-control-sm rounded-3" placeholder="3001234567">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold text-secondary">Rol Asignado</label>
+                                        <select id="regRol" class="form-select form-select-sm rounded-3">
+                                            <option value="USER" selected>USER (Cliente)</option>
+                                            <option value="ADMIN">ADMIN (Administrador)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-secondary">Dirección</label>
+                                    <input type="text" id="regDireccion" class="form-control form-control-sm rounded-3" placeholder="Dirección de entrega">
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm" id="btnRegisterSubmit">
+                                    <i class="fa-solid fa-user-plus me-1"></i> Registrar Usuario con Hash BCrypt
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CARRITO DE COMPRAS -->
+    <div class="modal fade" id="cartModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-cart-shopping text-warning fs-5"></i>
+                        <h5 class="modal-title fw-bold">Tu Carrito de Compras</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="cartEmptyMessage" class="text-center py-5">
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center p-4 mb-3">
+                            <i class="fa-solid fa-basket-shopping text-muted fs-1"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark">Tu carrito está vacío</h5>
+                        <p class="text-muted small">Agrega productos desde el catálogo para generar un pedido con JWT.</p>
+                        <button class="btn btn-success rounded-3 px-4 fw-semibold mt-2" data-bs-dismiss="modal">Explorar Catálogo</button>
+                    </div>
+
+                    <div id="cartTableContainer" style="display: none;">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Precio</th>
+                                        <th style="width: 130px;">Cantidad</th>
+                                        <th>Subtotal</th>
+                                        <th style="width: 50px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cartTableBody"></tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top">
+                            <button class="btn btn-outline-danger btn-sm rounded-3" onclick="clearCart()">
+                                <i class="fa-solid fa-trash me-1"></i> Vaciar Carrito
+                            </button>
+                            <div class="text-end">
+                                <span class="text-muted small d-block">Total a Pagar:</span>
+                                <span class="fs-4 fw-bold text-success" id="cartTotalDisplay">$ 0 COP</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">Seguir Comprando</button>
+                    <button type="button" class="btn btn-success fw-bold px-4 rounded-3 shadow-sm" id="btnCheckout" onclick="processOrderCheckout()">
+                        <i class="fa-solid fa-check me-1"></i> Confirmar Pedido
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL INSPECTOR DE TOKEN JWT (MINI JWT.IO) -->
+    <div class="modal fade" id="jwtModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-key text-info fs-5"></i>
+                        <h5 class="modal-title fw-bold">Inspector de JSON Web Token (JJWT)</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="jwtActiveContainer">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                            <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">
+                                <i class="fa-solid fa-check-circle me-1"></i> Token Activo en LocalStorage
+                            </span>
+                            <button class="btn btn-sm btn-outline-primary rounded-3" onclick="copyTokenToClipboard()">
+                                <i class="fa-regular fa-copy me-1"></i> Copiar Token para Postman
+                            </button>
+                        </div>
+
+                        <label class="form-label small fw-bold text-secondary">Token JWT Compacto (Header . Payload . Signature):</label>
+                        <div class="jwt-inspector-box mb-3" id="rawTokenDisplay">...</div>
+
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="form-label small fw-bold text-danger">Encabezado (Header):</label>
+                                <pre class="bg-light p-3 rounded-3 border small mb-0 font-monospace text-danger" id="jwtHeaderDisplay">{}</pre>
+                            </div>
+                            <div class="col-md-7">
+                                <label class="form-label small fw-bold text-primary">Cuerpo de Reclamos (Payload Claims):</label>
+                                <pre class="bg-light p-3 rounded-3 border small mb-0 font-monospace text-primary" id="jwtPayloadDisplay">{}</pre>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info border-0 rounded-4 mt-3 mb-0 small">
+                            <i class="fa-solid fa-circle-info me-1"></i>
+                            <strong>Nota para la exposición:</strong> El servidor Spring Security extrae el reclamo <code>rol</code> para saber si permite o deniega acciones administrativas según las reglas de <code>SecurityConfig.java</code>.
+                        </div>
+                    </div>
+
+                    <div id="jwtInactiveContainer" style="display: none;" class="text-center py-4">
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center p-3 mb-2">
+                            <i class="fa-solid fa-shield-cat text-muted fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold">No hay ningún Token JWT almacenado</h5>
+                        <p class="text-muted small">Inicia sesión con las credenciales de prueba para generar un token firmado.</p>
+                        <button class="btn btn-success rounded-3 px-4" onclick="openAuthModal('login')">Iniciar Sesión Ahora</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CREAR / EDITAR PRODUCTO (ADMIN) -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-box-open text-warning fs-5"></i>
+                        <h5 class="modal-title fw-bold" id="productModalTitle">Nuevo Producto</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="productForm" onsubmit="handleSaveProduct(event)">
+                        <input type="hidden" id="prodId">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Nombre del Producto</label>
+                            <input type="text" id="prodNombre" class="form-control rounded-3" required placeholder="Ej: Teclado Mecánico RGB">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Descripción</label>
+                            <textarea id="prodDescripcion" class="form-control rounded-3" rows="2" required placeholder="Características y especificaciones"></textarea>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold text-secondary">Precio ($ COP)</label>
+                                <input type="number" id="prodPrecio" class="form-control rounded-3" step="100" required placeholder="150000">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold text-secondary">Cantidad (Stock)</label>
+                                <input type="number" id="prodCantidad" class="form-control rounded-3" min="0" required placeholder="10">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Nombre o URL de Imagen</label>
+                            <input type="text" id="prodImagen" class="form-control rounded-3" placeholder="default.jpg o enlace web">
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-2 fw-bold rounded-3 shadow-sm">
+                            <i class="fa-solid fa-floppy-disk me-1"></i> Guardar en Base de Datos MySQL
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE MIS ÓRDENES -->
+    <div class="modal fade" id="ordersModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-receipt text-warning fs-5"></i>
+                        <h5 class="modal-title fw-bold">Historial de Órdenes</h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="ordersListContainer">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th># Orden</th>
+                                        <th>Fecha</th>
+                                        <th>Cliente</th>
+                                        <th>Total Facturado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersTableBody">
+                                    <tr><td colspan="4" class="text-center text-muted py-3">Consultando órdenes...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOTSTRAP 5 JS BUNDLE -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- LÓGICA FRONTEND -->
+    <script>
+        // ESTADO GLOBAL DE LA APLICACIÓN
+        let products = [];
+        let cart = [];
+        let currentUser = null; // { token, email, rol, nombre }
+        let currentCategoryFilter = 'all';
+
+        // INICIALIZACIÓN AL CARGAR LA PÁGINA
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserFromStorage();
+            loadCartFromStorage();
+            loadProducts();
+            updateUI();
+        });
+
+        // 1. GESTIÓN DEL ESTADO DE AUTENTICACIÓN
+        function loadUserFromStorage() {
+            const token = localStorage.getItem('jwt_token');
+            const email = localStorage.getItem('user_email');
+            const rol = localStorage.getItem('user_rol');
+            const nombre = localStorage.getItem('user_nombre');
+
+            if (token && email) {
+                currentUser = { token, email, rol, nombre };
+            } else {
+                currentUser = null;
+            }
+        }
+
+        function updateUI() {
+            const guestSection = document.getElementById('authSectionGuest');
+            const userSection = document.getElementById('authSectionUser');
+            const navAdmin = document.getElementById('navItemAdmin');
+            const navOrders = document.getElementById('navItemOrders');
+            const adminMenuOpt = document.getElementById('adminMenuOption');
+            const statusBadge = document.getElementById('currentStatusBadge');
+
+            if (currentUser) {
+                // Ocultar TOTALMENTE el botón de "Iniciar Sesión" cuando hay sesión iniciada
+                guestSection.classList.add('d-none');
+                guestSection.style.setProperty('display', 'none', 'important');
+
+                // Mostrar el perfil del usuario autenticado
+                userSection.classList.remove('d-none');
+                userSection.style.setProperty('display', 'block', 'important');
+
+                document.getElementById('userNameLabel').textContent = currentUser.nombre || currentUser.email;
+                document.getElementById('userEmailHeader').textContent = currentUser.email;
+
+                // Iniciales del avatar
+                const initials = (currentUser.nombre || currentUser.email).substring(0, 1).toUpperCase();
+                document.getElementById('userAvatarInitials').textContent = initials;
+
+                const roleBadge = document.getElementById('userRoleBadge');
+                roleBadge.textContent = currentUser.rol;
+                roleBadge.className = 'badge ' + (currentUser.rol === 'ADMIN' ? 'bg-danger' : 'bg-primary');
+
+                navOrders.style.display = 'block';
+
+                if (currentUser.rol === 'ADMIN') {
+                    navAdmin.style.display = 'block';
+                    adminMenuOpt.style.display = 'block';
+                    statusBadge.className = 'badge bg-danger px-3 py-2';
+                    statusBadge.innerHTML = `<i class="fa-solid fa-user-shield me-1"></i> Autenticado: ${currentUser.nombre} [ADMIN]`;
+                } else {
+                    navAdmin.style.display = 'none';
+                    adminMenuOpt.style.display = 'none';
+                    statusBadge.className = 'badge bg-primary px-3 py-2';
+                    statusBadge.innerHTML = `<i class="fa-solid fa-user-graduate me-1"></i> Autenticado: ${currentUser.nombre} [USER]`;
+                }
+            } else {
+                // Mostrar el botón de Iniciar Sesión ÚNICAMENTE cuando NO hay sesión iniciada
+                guestSection.classList.remove('d-none');
+                guestSection.style.setProperty('display', 'block', 'important');
+
+                userSection.classList.add('d-none');
+                userSection.style.setProperty('display', 'none', 'important');
+
+                navAdmin.style.display = 'none';
+                navOrders.style.display = 'none';
+                adminMenuOpt.style.display = 'none';
+                statusBadge.className = 'badge bg-secondary px-3 py-2';
+                statusBadge.innerHTML = `<i class="fa-solid fa-user-xmark me-1"></i> Visitante (No autenticado)`;
+            }
+            updateCartBadge();
+        }
+
+        // FOTOS REALES Y EXACTAS SEGÚN EL PRODUCTO
+        function getProductImage(product) {
+            if (!product) return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80';
+
+            // Si el usuario guardó una URL completa (http/https), usarla directamente
+            if (product.imagen && (product.imagen.startsWith('http://') || product.imagen.startsWith('https://'))) {
+                return product.imagen;
+            }
+
+            const text = ((product.nombre || '') + ' ' + (product.descripcion || '') + ' ' + (product.imagen || '')).toLowerCase();
+
+            // 1. Laptop Dell Inspiron / Portátiles
+            if (text.includes('dell') || text.includes('laptop') || text.includes('portatil') || text.includes('portátil') || text.includes('computador') || text.includes('notebook')) {
+                return 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=600&q=80';
+            }
+            // 2. Mouse Inalámbrico Logitech / Ratón
+            if (text.includes('mouse') || text.includes('raton') || text.includes('ratón') || text.includes('logitech')) {
+                return 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=600&q=80';
+            }
+            // 3. Audífonos Gamer 7.1 / Auriculares / Headset con micrófono
+            if (text.includes('audifono') || text.includes('audífono') || text.includes('auricular') || text.includes('headset') || text.includes('gamer 7.1') || text.includes('gamer') || text.includes('sonido envolvente')) {
+                return 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=600&q=80';
+            }
+            // 4. Teclado Mecánico RGB
+            if (text.includes('teclado') || text.includes('keyboard') || text.includes('mecanico') || text.includes('mecánico')) {
+                return 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80';
+            }
+            // 5. Monitor Gamer / Pantalla
+            if (text.includes('monitor') || text.includes('pantalla') || text.includes('display')) {
+                return 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=600&q=80';
+            }
+            // 6. Celular / Teléfono / Smartphone
+            if (text.includes('celular') || text.includes('smartphone') || text.includes('telefono') || text.includes('teléfono') || text.includes('iphone') || text.includes('samsung') || text.includes('xiaomi')) {
+                return 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&q=80';
+            }
+            // 7. Reloj / Smartwatch
+            if (text.includes('reloj') || text.includes('smartwatch')) {
+                return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80';
+            }
+            // 8. Tablet / iPad
+            if (text.includes('tablet') || text.includes('ipad')) {
+                return 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=600&q=80';
+            }
+            // 9. Parlante / Altavoz Bluetooth
+            if (text.includes('parlante') || text.includes('altavoz') || text.includes('speaker') || text.includes('bafle')) {
+                return 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&q=80';
+            }
+            // 10. Cámara Fotográfica
+            if (text.includes('camara') || text.includes('cámara')) {
+                return 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80';
+            }
+
+            // Imagen tecnológica neutral de alta calidad
+            return 'https://images.unsplash.com/photo-1468495244123-6c6c332eeede?auto=format&fit=crop&w=600&q=80';
+        }
+
+        // OBTENER ETIQUETA DE CATEGORÍA
+        function getProductCategory(product) {
+            const text = ((product.nombre || '') + ' ' + (product.descripcion || '')).toLowerCase();
+            if (text.includes('laptop') || text.includes('dell') || text.includes('portatil') || text.includes('computador')) return 'Computadores';
+            if (text.includes('mouse') || text.includes('raton')) return 'Periféricos';
+            if (text.includes('audifono') || text.includes('headset') || text.includes('gamer')) return 'Audio & Gamer';
+            if (text.includes('teclado')) return 'Teclados';
+            return 'Tecnología';
+        }
+
+        // 2. PETICIONES A LA API DE PRODUCTOS
+        async function loadProducts() {
+            const grid = document.getElementById('productsGrid');
+            try {
+                const response = await fetch('/apiproductos/list');
+                if (!response.ok) throw new Error('Error al consultar productos');
+                products = await response.json();
+                
+                document.getElementById('productsCountBadge').textContent = `${products.length} productos`;
+                filterProducts();
+                renderAdminTable(products);
+            } catch (err) {
+                console.error(err);
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <div class="alert alert-danger d-inline-block rounded-4 p-4 shadow-sm">
+                            <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i> 
+                            <strong>Error de conexión con el backend:</strong> ${err.message}
+                            <div class="small text-muted mt-2">Verifica que Spring Boot esté activo en el puerto configurado.</div>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        function renderProducts(list) {
+            const grid = document.getElementById('productsGrid');
+            if (!list || list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center p-4 mb-3">
+                            <i class="fa-solid fa-box-open text-muted fs-1"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark">No se encontraron productos</h5>
+                        <p class="text-muted small">Intenta con otro término de búsqueda o selecciona otra categoría.</p>
+                        <button class="btn btn-outline-secondary rounded-3 btn-sm" onclick="clearFilters()">Restablecer Filtros</button>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(p => {
+                const imgUrl = getProductImage(p);
+                const category = getProductCategory(p);
+                const formattedPrice = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(p.precio);
+
+                return `
+                    <div class="col-12 col-sm-6 col-lg-4 col-xl-4">
+                        <div class="product-card-pro">
+                            <div class="product-img-box">
+                                <img src="${imgUrl}" alt="${p.nombre}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1468495244123-6c6c332eeede?auto=format&fit=crop&w=600&q=80'">
+                                <span class="stock-badge-pill ${p.cantidad > 0 ? 'bg-success text-white' : 'bg-danger text-white'}">
+                                    ${p.cantidad > 0 ? `Stock: ${p.cantidad}` : 'Agotado'}
+                                </span>
+                                <span class="category-tag-pill">${category}</span>
+                            </div>
+                            <div class="product-info-body">
+                                <div class="d-flex align-items-center gap-1 text-warning small mb-1">
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star"></i>
+                                    <i class="fa-solid fa-star-half-stroke"></i>
+                                    <span class="text-muted ms-1" style="font-size: 0.72rem;">(4.9)</span>
+                                </div>
+                                <h5 class="product-title" title="${p.nombre}">${p.nombre}</h5>
+                                <p class="product-desc">
+                                    ${p.descripcion || 'Sin descripción detallada disponible.'}
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
+                                    <div>
+                                        <small class="text-muted d-block" style="font-size: 0.7rem;">Precio:</small>
+                                        <div class="product-price-value">${formattedPrice}</div>
+                                    </div>
+                                    <button class="btn btn-add-cart" onclick="addToCart(${p.id})" ${p.cantidad <= 0 ? 'disabled' : ''}>
+                                        <i class="fa-solid fa-cart-plus"></i> Añadir
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setCategoryFilter(cat, element) {
+            currentCategoryFilter = cat;
+            document.querySelectorAll('.category-pill').forEach(el => el.classList.remove('active'));
+            if (element) element.classList.add('active');
+            filterProducts();
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('sortSelect').value = 'default';
+            setCategoryFilter('all', document.querySelector('.category-pill'));
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('searchInput') ? document.getElementById('searchInput').value.toLowerCase().trim() : '';
+            const sortBy = document.getElementById('sortSelect') ? document.getElementById('sortSelect').value : 'default';
+
+            let filtered = products.filter(p => {
+                const matchesSearch = p.nombre.toLowerCase().includes(query) || (p.descripcion && p.descripcion.toLowerCase().includes(query));
+                if (!matchesSearch) return false;
+
+                if (currentCategoryFilter === 'all') return true;
+                const text = (p.nombre + ' ' + (p.descripcion || '')).toLowerCase();
+                if (currentCategoryFilter === 'laptop') return text.includes('laptop') || text.includes('dell') || text.includes('portatil') || text.includes('computador');
+                if (currentCategoryFilter === 'mouse') return text.includes('mouse') || text.includes('raton');
+                if (currentCategoryFilter === 'audio') return text.includes('audifono') || text.includes('headset') || text.includes('gamer');
+                if (currentCategoryFilter === 'teclado') return text.includes('teclado');
+                return true;
+            });
+
+            // Lógica de ordenamiento
+            if (sortBy === 'price-asc') {
+                filtered.sort((a, b) => (a.precio || 0) - (b.precio || 0));
+            } else if (sortBy === 'price-desc') {
+                filtered.sort((a, b) => (b.precio || 0) - (a.precio || 0));
+            } else if (sortBy === 'name-asc') {
+                filtered.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
+            }
+
+            renderProducts(filtered);
+        }
+
+        // 3. VISTAS Y NAVEGACIÓN
+        function showStoreView() {
+            document.getElementById('storeView').style.display = 'block';
+            document.getElementById('adminView').style.display = 'none';
+            document.getElementById('navLinkStore').classList.add('active');
+            const navAdmin = document.getElementById('navLinkAdmin');
+            if (navAdmin) navAdmin.classList.remove('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showAdminView() {
+            if (!currentUser || currentUser.rol !== 'ADMIN') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Acceso Denegado (403 Forbidden)',
+                    text: 'Debes iniciar sesión con rol ADMIN para ver el panel de administración.',
+                    confirmButtonColor: '#ef4444'
+                });
+                return;
+            }
+            document.getElementById('storeView').style.display = 'none';
+            document.getElementById('adminView').style.display = 'block';
+            document.getElementById('navLinkStore').classList.remove('active');
+            const navAdmin = document.getElementById('navLinkAdmin');
+            if (navAdmin) navAdmin.classList.add('active');
+            renderAdminTable(products);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderAdminTable(list) {
+            const tbody = document.getElementById('adminProductsTable');
+            if (!tbody) return;
+            if (!list || list.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No hay productos en inventario.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map(p => {
+                const formattedPrice = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(p.precio);
+                return `
+                    <tr>
+                        <td class="fw-bold text-muted">#${p.id}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="${getProductImage(p)}" alt="${p.nombre}" style="width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: #f8fafc;" class="border p-1">
+                                <div>
+                                    <span class="fw-bold text-dark d-block">${p.nombre}</span>
+                                    <span class="badge bg-light text-muted border" style="font-size: 0.68rem;">${getProductCategory(p)}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="small text-muted text-truncate" style="max-width: 200px;">${p.descripcion || '-'}</td>
+                        <td class="text-success fw-bold">${formattedPrice}</td>
+                        <td>
+                            <span class="badge ${p.cantidad > 0 ? 'bg-success bg-opacity-10 text-success border border-success border-opacity-25' : 'bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25'} px-2 py-1">
+                                ${p.cantidad} u.
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-primary rounded-3 me-1" onclick="openEditProduct(${p.id})" title="Editar">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger rounded-3" onclick="deleteProduct(${p.id})" title="Eliminar">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 4. AUTENTICACIÓN: LOGIN & REGISTRO (JWT)
+        function openAuthModal(tab = 'login') {
+            const modal = new bootstrap.Modal(document.getElementById('authModal'));
+            if (tab === 'register') {
+                bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-register-btn')).show();
+            } else {
+                bootstrap.Tab.getOrCreateInstance(document.getElementById('tab-login-btn')).show();
+            }
+            modal.show();
+        }
+
+        function fillLoginForm(email, password) {
+            document.getElementById('loginEmail').value = email;
+            document.getElementById('loginPassword').value = password;
+        }
+
+        async function quickLogin(email, password) {
+            fillLoginForm(email, password);
+            await performLogin(email, password);
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            await performLogin(email, password);
+        }
+
+        async function performLogin(email, password) {
+            const submitBtn = document.getElementById('btnLoginSubmit');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Validando...';
+            }
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.mensaje || 'Credenciales inválidas');
+                }
+
+                // Guardar token y datos del usuario en localStorage
+                localStorage.setItem('jwt_token', data.token);
+                localStorage.setItem('user_email', data.email);
+                localStorage.setItem('user_rol', data.rol);
+                localStorage.setItem('user_nombre', data.nombre);
+
+                currentUser = {
+                    token: data.token,
+                    email: data.email,
+                    rol: data.rol,
+                    nombre: data.nombre
+                };
+
+                updateUI();
+                bootstrap.Modal.getInstance(document.getElementById('authModal'))?.hide();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: `¡Bienvenido, ${data.nombre}!`,
+                    html: `Autenticación exitosa con <strong>Spring Security 6</strong>.<br>Rol concedido: <span class="badge ${data.rol === 'ADMIN' ? 'bg-danger' : 'bg-primary'} fs-6 mt-2">${data.rol}</span>`,
+                    timer: 2200,
+                    showConfirmButton: false
+                });
+
+            } catch (err) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Fallo de Autenticación',
+                    text: err.message,
+                    confirmButtonColor: '#ef4444'
+                });
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket me-1"></i> Validar Credenciales & Obtener Token';
+                }
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('regNombre').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const telefono = document.getElementById('regTelefono').value;
+            const direccion = document.getElementById('regDireccion').value;
+            const rol = document.getElementById('regRol').value;
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, email, password, telefono, direccion, rol })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.mensaje || 'Error al registrar usuario');
+                }
+
+                localStorage.setItem('jwt_token', data.token);
+                localStorage.setItem('user_email', data.email);
+                localStorage.setItem('user_rol', data.rol);
+                localStorage.setItem('user_nombre', data.nombre);
+
+                currentUser = {
+                    token: data.token,
+                    email: data.email,
+                    rol: data.rol,
+                    nombre: data.nombre
+                };
+
+                updateUI();
+                bootstrap.Modal.getInstance(document.getElementById('authModal'))?.hide();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Registro Exitoso!',
+                    html: `Usuario creado en MySQL y contraseña encriptada con <strong>BCrypt</strong>.<br>Token firmado generado automáticamente.`,
+                    timer: 2500,
+                    showConfirmButton: false
+                });
+
+            } catch (err) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error de Registro',
+                    text: err.message,
+                    confirmButtonColor: '#ef4444'
+                });
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('jwt_token');
+            localStorage.removeItem('user_email');
+            localStorage.removeItem('user_rol');
+            localStorage.removeItem('user_nombre');
+            currentUser = null;
+            updateUI();
+            showStoreView();
+
+            Swal.fire({
+                icon: 'info',
+                title: 'Sesión Cerrada',
+                text: 'El Token JWT ha sido removido de tu navegador.',
+                timer: 1600,
+                showConfirmButton: false
+            });
+        }
+
+        // 5. OPERACIONES ADMIN DE PRODUCTOS (RBAC)
+        function openProductModal() {
+            document.getElementById('productForm').reset();
+            document.getElementById('prodId').value = '';
+            document.getElementById('productModalTitle').innerHTML = '<i class="fa-solid fa-box-open text-warning me-2"></i>Nuevo Producto';
+            new bootstrap.Modal(document.getElementById('productModal')).show();
+        }
+
+        function openEditProduct(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('prodId').value = p.id;
+            document.getElementById('prodNombre').value = p.nombre;
+            document.getElementById('prodDescripcion').value = p.descripcion || '';
+            document.getElementById('prodPrecio').value = p.precio;
+            document.getElementById('prodCantidad').value = p.cantidad;
+            document.getElementById('prodImagen').value = p.imagen || 'default.jpg';
+            document.getElementById('productModalTitle').innerHTML = '<i class="fa-solid fa-pen text-warning me-2"></i>Editar Producto #' + p.id;
+            new bootstrap.Modal(document.getElementById('productModal')).show();
+        }
+
+        async function handleSaveProduct(e) {
+            e.preventDefault();
+            if (!currentUser || !currentUser.token) {
+                Swal.fire('No autorizado', 'Debes tener sesión de ADMIN activa.', 'error');
+                return;
+            }
+
+            const id = document.getElementById('prodId').value;
+            const payload = {
+                nombre: document.getElementById('prodNombre').value,
+                descripcion: document.getElementById('prodDescripcion').value,
+                precio: parseFloat(document.getElementById('prodPrecio').value),
+                cantidad: parseInt(document.getElementById('prodCantidad').value),
+                imagen: document.getElementById('prodImagen').value || 'default.jpg'
+            };
+
+            const isEdit = !!id;
+            const url = isEdit ? `/apiproductos/update/${id}` : '/apiproductos/create';
+            const method = isEdit ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentUser.token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    if (response.status === 403) {
+                        throw new Error('403 Prohibido: Tu rol no tiene permisos para realizar esta acción.');
+                    }
+                    throw new Error('Error al guardar el producto');
+                }
+
+                bootstrap.Modal.getInstance(document.getElementById('productModal'))?.hide();
+                await loadProducts();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: isEdit ? 'Producto Actualizado' : 'Producto Creado',
+                    timer: 1600,
+                    showConfirmButton: false
+                });
+
+            } catch (err) {
+                Swal.fire('Error', err.message, 'error');
+            }
+        }
+
+        async function deleteProduct(id) {
+            const confirm = await Swal.fire({
+                title: '¿Eliminar producto?',
+                text: `Se eliminará el registro con ID #${id} de la base de datos MySQL`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            });
+
+            if (!confirm.isConfirmed) return;
+
+            try {
+                const response = await fetch(`/apiproductos/delete/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${currentUser ? currentUser.token : ''}`
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 403) {
+                        throw new Error('Acceso Denegado (403): Solo usuarios con rol ADMIN pueden eliminar productos.');
+                    }
+                    throw new Error('Error al eliminar producto');
+                }
+
+                await loadProducts();
+                Swal.fire('Eliminado', 'Producto eliminado exitosamente', 'success');
+
+            } catch (err) {
+                Swal.fire('Denegado', err.message, 'error');
+            }
+        }
+
+        // DEMOSTRACIÓN RBAC: PROBAR 403 EN CLASE
+        async function simulateUnauthorizedAdminAction() {
+            try {
+                const headers = {};
+                if (currentUser && currentUser.token) {
+                    headers['Authorization'] = `Bearer ${currentUser.token}`;
+                }
+
+                const response = await fetch('/apiproductos/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...headers
+                    },
+                    body: JSON.stringify({ nombre: 'Prueba no autorizada', precio: 100, cantidad: 1 })
+                });
+
+                const data = await response.json();
+
+                Swal.fire({
+                    icon: response.ok ? 'warning' : 'error',
+                    title: `Respuesta HTTP ${response.status} ${response.status === 403 ? 'Forbidden' : (response.status === 401 ? 'Unauthorized' : '')}`,
+                    html: `
+                        <div class="text-start">
+                            <p class="small text-muted mb-2">Respuesta capturada desde el Handler de Spring Security:</p>
+                            <pre class="bg-light p-3 border rounded-3 small font-monospace">${JSON.stringify(data, null, 2)}</pre>
+                            <p class="small text-muted mt-2 mb-0">
+                                <strong>Explicación:</strong> La regla <code>.hasRole('ADMIN')</code> en <code>SecurityConfig.java</code> interceptó la petición y bloqueó la escritura porque el usuario no tiene privilegios administrativos.
+                            </p>
+                        </div>
+                    `
+                });
+            } catch (err) {
+                Swal.fire('Respuesta', err.message, 'info');
+            }
+        }
+
+        // 6. GESTIÓN DEL CARRITO DE COMPRAS
+        function loadCartFromStorage() {
+            const saved = localStorage.getItem('cart_items');
+            cart = saved ? JSON.parse(saved) : [];
+        }
+
+        function saveCartToStorage() {
+            localStorage.setItem('cart_items', JSON.stringify(cart));
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            const totalItems = cart.reduce((acc, item) => acc + item.cantidad, 0);
+            document.getElementById('cartBadge').textContent = totalItems;
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                if (existing.cantidad + 1 > product.cantidad) {
+                    Swal.fire('Stock Limitado', `Solo hay ${product.cantidad} unidades disponibles en inventario.`, 'warning');
+                    return;
+                }
+                existing.cantidad += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    nombre: product.nombre,
+                    precio: product.precio,
+                    cantidad: 1,
+                    maxStock: product.cantidad,
+                    imagen: getProductImage(product)
+                });
+            }
+
+            saveCartToStorage();
+
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 1600,
+                timerProgressBar: true
+            });
+            Toast.fire({
+                icon: 'success',
+                title: `"${product.nombre}" añadido al carrito`
+            });
+        }
+
+        function openCart() {
+            const emptyMsg = document.getElementById('cartEmptyMessage');
+            const tableCont = document.getElementById('cartTableContainer');
+            const tbody = document.getElementById('cartTableBody');
+            const totalDisplay = document.getElementById('cartTotalDisplay');
+
+            if (cart.length === 0) {
+                emptyMsg.style.display = 'block';
+                tableCont.style.display = 'none';
+            } else {
+                emptyMsg.style.display = 'none';
+                tableCont.style.display = 'block';
+
+                let total = 0;
+                tbody.innerHTML = cart.map((item, index) => {
+                    const subtotal = item.precio * item.cantidad;
+                    total += subtotal;
+                    const formattedPrice = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(item.precio);
+                    const formattedSub = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(subtotal);
+                    const itemImg = item.imagen || getProductImage(item);
+
+                    return `
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="${itemImg}" alt="${item.nombre}" style="width: 46px; height: 46px; object-fit: contain; border-radius: 8px; background: #f8fafc;" class="border p-1">
+                                    <span class="fw-bold text-dark">${item.nombre}</span>
+                                </div>
+                            </td>
+                            <td>${formattedPrice}</td>
+                            <td>
+                                <div class="input-group input-group-sm" style="width: 105px;">
+                                    <button class="btn btn-outline-secondary" onclick="changeQuantity(${index}, -1)">-</button>
+                                    <input type="text" class="form-control text-center" value="${item.cantidad}" readonly>
+                                    <button class="btn btn-outline-secondary" onclick="changeQuantity(${index}, 1)">+</button>
+                                </div>
+                            </td>
+                            <td class="fw-bold text-success">${formattedSub}</td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-link text-danger" onclick="removeFromCart(${index})"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                totalDisplay.textContent = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(total);
+            }
+
+            new bootstrap.Modal(document.getElementById('cartModal')).show();
+        }
+
+        function changeQuantity(index, delta) {
+            const item = cart[index];
+            const newQty = item.cantidad + delta;
+            if (newQty <= 0) {
+                removeFromCart(index);
+                return;
+            }
+            if (newQty > item.maxStock) {
+                Swal.fire('Stock Limitado', `Solo quedan ${item.maxStock} unidades en stock.`, 'warning');
+                return;
+            }
+            item.cantidad = newQty;
+            saveCartToStorage();
+            openCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveCartToStorage();
+            openCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            saveCartToStorage();
+            openCart();
+        }
+
+        // CONFIRMAR PEDIDO (GENERAR ORDEN VÍA REST API)
+        async function processOrderCheckout() {
+            if (cart.length === 0) return;
+
+            if (!currentUser || !currentUser.token) {
+                bootstrap.Modal.getInstance(document.getElementById('cartModal'))?.hide();
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Inicia Sesión Requerido',
+                    text: 'Debes iniciar sesión con tu cuenta para procesar y confirmar la orden de compra.',
+                    confirmButtonText: 'Ir a Iniciar Sesión'
+                }).then(() => {
+                    openAuthModal('login');
+                });
+                return;
+            }
+
+            const ordenPayload = {
+                usuario: { id: 1 },
+                detalle: cart.map(item => ({
+                    cantidad: item.cantidad,
+                    precio: item.precio,
+                    producto: { id: item.id }
+                }))
+            };
+
+            try {
+                const response = await fetch('/api/ordenes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentUser.token}`
+                    },
+                    body: JSON.stringify(ordenPayload)
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al procesar la orden en el backend');
+                }
+
+                const ordenCreada = await response.json();
+
+                cart = [];
+                saveCartToStorage();
+                bootstrap.Modal.getInstance(document.getElementById('cartModal'))?.hide();
+                await loadProducts();
+
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Orden Confirmada con Éxito!',
+                    html: `
+                        <p class="text-muted">Tu orden ha sido guardada en la base de datos MySQL.</p>
+                        <div class="p-3 bg-light rounded-3 my-2 text-start">
+                            <p class="mb-1"><strong>Número de Pedido:</strong> <span class="text-primary fw-bold">${ordenCreada.numero || 'Generado'}</span></p>
+                            <p class="mb-0"><strong>Total Facturado:</strong> <span class="text-success fw-bold">${new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(ordenCreada.total)}</span></p>
+                        </div>
+                    `,
+                    confirmButtonColor: '#39A900'
+                });
+
+            } catch (err) {
+                Swal.fire('Error', err.message, 'error');
+            }
+        }
+
+        // 7. INSPECTOR DE JWT
+        function showJwtInspectorModal() {
+            const activeCont = document.getElementById('jwtActiveContainer');
+            const inactiveCont = document.getElementById('jwtInactiveContainer');
+
+            if (currentUser && currentUser.token) {
+                activeCont.style.display = 'block';
+                inactiveCont.style.display = 'none';
+
+                const parts = currentUser.token.split('.');
+                if (parts.length === 3) {
+                    document.getElementById('rawTokenDisplay').innerHTML = `
+                        <span class="jwt-part-header">${parts[0]}</span>.<span class="jwt-part-payload">${parts[1]}</span>.<span class="jwt-part-signature">${parts[2]}</span>
+                    `;
+
+                    try {
+                        const header = JSON.parse(atob(parts[0]));
+                        const payload = JSON.parse(atob(parts[1]));
+
+                        document.getElementById('jwtHeaderDisplay').textContent = JSON.stringify(header, null, 2);
+                        document.getElementById('jwtPayloadDisplay').textContent = JSON.stringify(payload, null, 2);
+                    } catch (e) {
+                        document.getElementById('jwtHeaderDisplay').textContent = 'Error al decodificar Base64';
+                        document.getElementById('jwtPayloadDisplay').textContent = 'Error al decodificar Base64';
+                    }
+                } else {
+                    document.getElementById('rawTokenDisplay').textContent = currentUser.token;
+                }
+            } else {
+                activeCont.style.display = 'none';
+                inactiveCont.style.display = 'block';
+            }
+
+            new bootstrap.Modal(document.getElementById('jwtModal')).show();
+        }
+
+        function copyTokenToClipboard() {
+            if (currentUser && currentUser.token) {
+                navigator.clipboard.writeText(currentUser.token);
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Token copiado al portapapeles',
+                    showConfirmButton: false,
+                    timer: 1600
+                });
+            }
+        }
+
+        // 8. HISTORIAL DE ÓRDENES
+        async function showOrdersModal() {
+            if (!currentUser || !currentUser.token) return;
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Consultando órdenes...</td></tr>';
+
+            new bootstrap.Modal(document.getElementById('ordersModal')).show();
+
+            try {
+                const response = await fetch('/api/ordenes/list', {
+                    headers: { 'Authorization': `Bearer ${currentUser.token}` }
+                });
+
+                if (!response.ok) throw new Error('Error al cargar órdenes');
+                const list = await response.json();
+
+                if (!list || list.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">No hay órdenes registradas todavía.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = list.map(o => {
+                    const formattedTotal = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(o.total);
+                    const fecha = o.fechacreacion ? new Date(o.fechacreacion).toLocaleDateString('es-CO') : '-';
+                    return `
+                        <tr>
+                            <td class="fw-bold text-primary">#${o.numero || o.id}</td>
+                            <td>${fecha}</td>
+                            <td>${o.usuario ? o.usuario.nombre : 'Cliente'}</td>
+                            <td class="fw-bold text-success">${formattedTotal}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger py-3">Error: ${err.message}</td></tr>`;
+            }
+        }
+    </script>
+</body>
+</html>

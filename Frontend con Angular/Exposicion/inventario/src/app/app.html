@@ -1,0 +1,26 @@
+<header class="cabecera">
+  <div class="contenedor cabecera-interna">
+    <a routerLink="/sanduches" class="marca">
+      <div class="marca-logo">🥪</div>
+      <span class="marca-nombre">El Rincón del <span>Sándwich</span></span>
+    </a>
+    <nav class="nav">
+      <a routerLink="/sanduches">Inicio</a>
+      <a href="#menu">Menú</a>
+      <a routerLink="/nuevo" href="crear.html">Crear Sándwich</a>
+    </nav>
+    <button id="menu-btn" class="btn-menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+  </div>
+  <div id="mobile-menu" class="menu-movil" hidden>
+    <a routerLink="/sanduches">Inicio</a>
+    <a href="#menu">Menú</a>
+    <a routerLink="/nuevo" href="crear.html">Crear Sándwich</a>
+  </div>
+</header>
+<main class="contenedor">
+<router-outlet></router-outlet>  
+</main>

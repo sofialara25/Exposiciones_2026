@@ -1,0 +1,26 @@
+<div class="tarjeta">
+  <div>
+    <div class="tarjeta-foto">
+      <img [src]="sanduche().imagen || imagenDefecto" [alt]="sanduche().nombre">
+      <span [class]="estado()">
+        @switch (estado()) {
+        @case ('agotado') { <span class="insignia gourmet">Agotado</span> }
+        @case ('poco') { <span class="insignia clasico">¡Últimos {{ sanduche().cantidad }}!</span> }
+        @default { <span class="insignia especial">Stock Aproximado: {{ sanduche().cantidad }}</span> }
+        }
+      </span>
+    </div>
+    <div class="tarjeta-cuerpo">
+      <div class="tarjeta-titulo">
+        <h3>{{sanduche().nombre}}</h3>
+        <span class="precio">{{ sanduche().precio | currency:'COP':'symbol-narrow':'1.0-0'}}</span>
+      </div>
+      <p class="descripcion">{{sanduche().descripcion}}</p>
+    </div>
+  </div>
+  <div class="tarjeta-pie">
+    <button class="icono-btn borrar" (click)="eliminar.emit(sanduche())">
+      <i class="fa-solid fa-trash"></i>
+    </button>
+  </div>
+</div>

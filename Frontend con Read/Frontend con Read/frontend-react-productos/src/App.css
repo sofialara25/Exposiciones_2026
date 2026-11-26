@@ -1,0 +1,101 @@
+* {
+  box-sizing: border-box;
+  font-family: sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f1f5f9;
+}
+
+.contenedor {
+  min-height: 100vh;
+  padding: 20px;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+/* Estilos para el Modo Oscuro */
+.contenedor.oscuro {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+.contenedor.oscuro .caja,
+.contenedor.oscuro .tarjeta-producto {
+  background: #1e293b;
+  color: #f8fafc;
+  border-color: #334155;
+}
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1e3a8a;
+  color: white;
+  padding: 15px 20px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.caja {
+  background: white;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  margin-bottom: 15px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 15px;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.formulario input,
+button {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #94a3b8;
+  cursor: pointer;
+}
+
+.btn-guardar {
+  background: #16a34a;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+
+.grid-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.tarjeta-producto {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.precio {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #16a34a;
+}
+
+.btn-eliminar {
+  width: 100%;
+  background: #ef4444;
+  color: white;
+  border: none;
+}
